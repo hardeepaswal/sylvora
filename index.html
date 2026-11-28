@@ -425,63 +425,63 @@
 
           <div class="lg:col-span-7 bg-white p-7 sm:p-12 border border-brand-forest/10 shadow-[0_30px_60px_-30px_rgba(18,17,16,0.25)]">
 
-            <form id="consultation-form" class="space-y-2" novalidate>
+            <form id="consultation-form" class="flex flex-col gap-6" novalidate>
 
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-8">
-                <div>
-                  <label for="name" class="field-label">Your name</label>
-                  <input type="text" id="name" name="name" autocomplete="name" placeholder="e.g. Eleanor Vance" class="field-input" />
-                  <span class="error-msg block text-xs text-red-700 mt-1.5">&nbsp;</span>
+              <div class="mb-1">
+                <h3 class="font-serif text-3xl text-brand-forest">Request a call back</h3>
+                <p class="mt-1.5 text-sm text-brand-slate">All fields are required unless marked optional.</p>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                <div class="field">
+                  <label for="name" class="field-label">Full name</label>
+                  <input type="text" id="name" name="name" autocomplete="name" placeholder="Eleanor Vance" class="field-input" aria-describedby="name-error" />
+                  <p id="name-error" class="error-msg" aria-live="polite"></p>
                 </div>
 
-                <div>
-                  <label for="phone" class="field-label">Phone</label>
-                  <input type="tel" id="phone" name="phone" inputmode="numeric" maxlength="10" autocomplete="tel" placeholder="e.g. 9876543210" class="field-input" />
-                  <span class="error-msg block text-xs text-red-700 mt-1.5">&nbsp;</span>
+                <div class="field">
+                  <label for="phone" class="field-label">Phone number</label>
+                  <div class="field-affix">
+                    <span class="field-prefix" aria-hidden="true">+91</span>
+                    <input type="tel" id="phone" name="phone" inputmode="numeric" maxlength="10" autocomplete="tel-national" placeholder="98765 43210" class="field-input" aria-describedby="phone-error" />
+                  </div>
+                  <p id="phone-error" class="error-msg" aria-live="polite"></p>
                 </div>
               </div>
 
-              <div>
-                <label for="email" class="field-label">Email</label>
-                <input type="email" id="email" name="email" autocomplete="email" placeholder="e.g. eleanor@example.com" class="field-input" />
-                <span class="error-msg block text-xs text-red-700 mt-1.5">&nbsp;</span>
+              <div class="field">
+                <label for="email" class="field-label">Email address</label>
+                <input type="email" id="email" name="email" autocomplete="email" placeholder="eleanor@example.com" class="field-input" aria-describedby="email-error" />
+                <p id="email-error" class="error-msg" aria-live="polite"></p>
               </div>
 
-              <div>
-                <span id="intent-label" class="field-label">I’m looking to</span>
+              <div class="field">
+                <span id="intent-label" class="field-label">I&apos;m looking to</span>
                 <input type="hidden" id="selected-intent" name="intent" value="Buy a property">
-                <div role="group" aria-labelledby="intent-label" class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3">
-                  <button type="button" data-intent="Buy a property" class="intent-btn active-intent px-3 py-3 border text-xs font-medium text-center transition-custom bg-brand-forest text-brand-ivory border-brand-forest">
-                    Buy a property
-                  </button>
-                  <button type="button" data-intent="Sell a property" class="intent-btn px-3 py-3 border text-xs font-medium text-center transition-custom bg-white text-brand-forestDeep border-brand-sageMuted hover:border-brand-forest">
-                    Sell a property
-                  </button>
-                  <button type="button" data-intent="Rent or manage" class="intent-btn px-3 py-3 border text-xs font-medium text-center transition-custom bg-white text-brand-forestDeep border-brand-sageMuted hover:border-brand-forest">
-                    Rent or Manage
-                  </button>
-                  <button type="button" data-intent="Invest" class="intent-btn px-3 py-3 border text-xs font-medium text-center transition-custom bg-white text-brand-forestDeep border-brand-sageMuted hover:border-brand-forest">
-                    Invest
-                  </button>
-                  <span class="error-msg col-span-full text-xs text-red-700 mt-1.5">&nbsp;</span>
+                <div role="group" aria-labelledby="intent-label" class="flex flex-wrap gap-2">
+                  <button type="button" data-intent="Buy a property" aria-pressed="true" class="intent-btn intent-chip">Buy a property</button>
+                  <button type="button" data-intent="Sell a property" aria-pressed="false" class="intent-btn intent-chip">Sell a property</button>
+                  <button type="button" data-intent="Rent or manage" aria-pressed="false" class="intent-btn intent-chip">Rent or manage</button>
+                  <button type="button" data-intent="Invest" aria-pressed="false" class="intent-btn intent-chip">Invest</button>
                 </div>
+                <p id="intent-error" class="error-msg" aria-live="polite"></p>
               </div>
 
-              <div class="pt-4">
-                <label for="message" class="field-label">Preferred budget or specific requirements (optional)</label>
-                <textarea id="message" name="message" rows="3" placeholder="Mention locations, bedrooms, or expected timeline..." class="field-input resize-none"></textarea>
+              <div class="field">
+                <label for="message" class="field-label">Budget or requirements <span class="field-optional">Optional</span></label>
+                <textarea id="message" name="message" rows="4" maxlength="500" placeholder="Preferred locations, bedrooms, budget range or timeline" class="field-input resize-none"></textarea>
               </div>
               <input type="hidden" id="form-action" name="form-action" value="submitContactEnquiry" />
 
-              <div class="pt-8">
-                <button type="submit" id="submit-form-btn" class="group w-full bg-brand-forest hover:bg-brand-bronze text-brand-ivory text-xs uppercase tracking-[0.24em] py-5 px-6 transition-custom flex items-center justify-center gap-3 disabled:opacity-60 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-bronze focus-visible:ring-offset-2">
-                  <span>Request a call back</span>
-                  <svg class="w-4 h-4 group-hover:translate-x-1 transition-custom" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
-                  </svg>
-                </button>
-              </div>
-              <div id="responseMsg" class="responseMsg error-msg text-xs text-red-700 mt-2" role="status" aria-live="polite">&nbsp;</div>
+              <div id="responseMsg" class="responseMsg form-alert" role="alert"></div>
+
+              <button type="submit" id="submit-form-btn" class="submit-btn group">
+                <span class="submit-spinner" aria-hidden="true"></span>
+                <span class="submit-label">Request a call back</span>
+                <svg class="submit-arrow w-4 h-4 group-hover:translate-x-1 transition-custom" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
+                </svg>
+              </button>
             </form>
 
             <div id="form-success-banner" class="hidden p-8 bg-brand-forest text-brand-ivory" role="status" aria-live="polite">
