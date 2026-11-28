@@ -159,14 +159,13 @@ document.addEventListener('DOMContentLoaded', function () {
       const val = this.getAttribute('data-intent');
       hiddenIntent.value = val;
 
-      intentButtons.forEach(b => b.setAttribute('aria-pressed', 'false'));
-      this.setAttribute('aria-pressed', 'true');
+      intentButtons.forEach(b => {
+        b.classList.remove('bg-brand-forest', 'text-brand-ivory', 'border-brand-forest');
+        b.classList.add('bg-white', 'text-brand-forestDeep', 'border-brand-sageMuted');
+      });
 
-      const intentError = document.getElementById('intent-error');
-      if (intentError) {
-        intentError.classList.remove('is-visible');
-        intentError.textContent = '';
-      }
+      this.classList.remove('bg-white', 'text-brand-forestDeep', 'border-brand-sageMuted');
+      this.classList.add('bg-brand-forest', 'text-brand-ivory', 'border-brand-forest');
     });
   });
 
@@ -184,55 +183,18 @@ document.addEventListener('DOMContentLoaded', function () {
   const successBanner = document.getElementById('form-success-banner');
   const resetBtn = document.getElementById('reset-form-btn');
 
-  const errorIcon = '<svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-8-4a1 1 0 00-1 1v3a1 1 0 102 0V7a1 1 0 00-1-1zm0 8a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd"/></svg>';
-
-  const setMessage = (el, msg) => {
-    if (!el) return;
-    el.innerHTML = '';
-    if (!msg) {
-      el.classList.remove('is-visible');
-      return;
-    }
-    const text = document.createElement('span');
-    text.textContent = msg;
-    el.insertAdjacentHTML('afterbegin', errorIcon);
-    el.appendChild(text);
-    el.classList.add('is-visible');
-  };
-
-  const clearFieldError = (field) => {
-    field.removeAttribute('aria-invalid');
-    const errorEl = field.closest('.field')?.querySelector('.error-msg');
-    setMessage(errorEl, '');
-  };
-
   if (form) {
-    form.querySelectorAll('.field-input').forEach(input => {
-      input.addEventListener('input', () => {
-        if (input.getAttribute('aria-invalid') === 'true') clearFieldError(input);
-      });
-    });
-
-    const phoneInput = form.querySelector('[name="phone"]');
-    if (phoneInput) {
-      phoneInput.addEventListener('input', () => {
-        phoneInput.value = phoneInput.value.replace(/\D/g, '').slice(0, 10);
-      });
-    }
-
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       const form = e.target;
       const formData = new FormData(form);
       const action = form.dataset.action;
       let isValid = true;
-      let firstInvalid = null;
 
       // Reset messages
-      form.querySelectorAll('[aria-invalid="true"]').forEach(clearFieldError);
-      form.querySelectorAll('.error-msg').forEach(el => setMessage(el, ''));
+      form.querySelectorAll('span.error-msg').forEach(span => span.innerHTML = '&nbsp;');
       const responseMsg = form.querySelector('.responseMsg');
-      setMessage(responseMsg, '');
+      if (responseMsg) responseMsg.innerHTML = '&nbsp;';
 
       // Append action
       formData.append('action', action);
@@ -248,12 +210,10 @@ document.addEventListener('DOMContentLoaded', function () {
           const field = form.querySelector(`[name="${name}"]`);
           if (!field) return;
 
-          const row = field.closest('.field');
-          if (row) setMessage(row.querySelector('.error-msg'), msg);
-
-          if (field.type !== 'hidden') {
-              field.setAttribute('aria-invalid', 'true');
-              if (!firstInvalid) firstInvalid = field;
+          const row = field.closest('div');
+          if (row) {
+              const span = row.querySelector('span.error-msg');
+              if (span) span.innerHTML = msg;
           }
 
           isValid = false;
@@ -263,17 +223,15 @@ document.addEventListener('DOMContentLoaded', function () {
 
       if (form.querySelector('[name="name"]')) {
           if (getVal('name') === '') {
-              showError('name', 'Enter your full name so we know who to ask for.');
+              showError('name', 'Please enter your name');
           }
       }
 
       if (form.querySelector('[name="phone"]')) {
           const phone = getVal('phone');
 
-          if (phone === '') {
-              showError('phone', 'Enter a phone number for the call back.');
-          } else if (!/^[0-9]{10}$/.test(phone)) {
-              showError('phone', `Phone number must be 10 digits. You entered ${phone.length}.`);
+          if (!/^[0-9]{10}$/.test(phone)) {
+              showError('phone', 'Please enter a valid phone number');
           }
       }
 
@@ -281,30 +239,23 @@ document.addEventListener('DOMContentLoaded', function () {
           const email = getVal('email');
           const emailExp = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-          if (email === '') {
-              showError('email', 'Enter your email address.');
-          } else if (!emailExp.test(email)) {
-              showError('email', 'That email doesn\u2019t look right. Try name@example.com.');
+          if (email === '' || !emailExp.test(email)) {
+              showError('email', 'Please enter a valid email');
           }
       }
 
       if (form.querySelector('[name="intent"]')) {
           if (getVal('intent') === '') {
-              showError('intent', 'Choose what you\u2019re looking to do.');
+              showError('intent', 'Please select your intent');
           }
       }
-
-      if (firstInvalid) firstInvalid.focus();
 
       // -------- AJAX (FETCH API) -------- //
       if (isValid) {
           const submitBtn = form.querySelector('button[type="submit"]');
-          const submitLabel = submitBtn?.querySelector('.submit-label');
 
           if (submitBtn) {
               submitBtn.disabled = true;
-              submitBtn.classList.add('is-loading');
-              if (submitLabel) submitLabel.textContent = 'Sending\u2026';
           }
 
           fetch('includes/ajax-action.php', {
@@ -321,25 +272,22 @@ document.addEventListener('DOMContentLoaded', function () {
                       successBanner.classList.remove('hidden');
                   } 
                   else if (obj[0].field === "error") {
-                      setMessage(responseMsg, obj[0].msg);
+                      if (responseMsg) responseMsg.innerHTML = obj[0].msg;
                   } 
                   else {
                       showError(obj[0].field, obj[0].msg);
-                      if (firstInvalid) firstInvalid.focus();
                   }
 
               } catch (err) {
-                  setMessage(responseMsg, 'We couldn\u2019t process your request. Please try again in a moment.');
+                  if (responseMsg) responseMsg.innerHTML = 'Invalid server response, please try later.';
               }
           })
           .catch(() => {
-              setMessage(responseMsg, 'We couldn\u2019t reach our server. Check your connection and try again.');
+              if (responseMsg) responseMsg.innerHTML = 'Something went wrong, please try later.';
           })
           .finally(() => {
               if (submitBtn) {
                   submitBtn.disabled = false;
-                  submitBtn.classList.remove('is-loading');
-                  if (submitLabel) submitLabel.textContent = 'Request a call back';
               }
           });
       }
